@@ -1,0 +1,5 @@
+﻿services:
+  prescription: { replicaCount: 2 }
+  pharmacy: { replicaCount: 2 }
+  gateway: { replicaCount: 2 }
+hpa: { enabled: true, minReplicas: 2, maxReplicas: 8 }

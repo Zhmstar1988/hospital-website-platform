@@ -1,0 +1,13 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: hospital
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hospital-config
+  namespace: hospital
+data:
+  NACOS_SERVER: "nacos:8848"
+  REDIS_HOST: "redis"
