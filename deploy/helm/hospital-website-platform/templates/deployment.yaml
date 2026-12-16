@@ -1,0 +1,43 @@
+﻿{{-  := . }}
+{{- range ,  := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-{{  }}
+  labels:
+    {{- include "hospital.labels"  | nindent 4 }}
+    app: {{  }}
+spec:
+  replicas: {{ .replicaCount }}
+  selector:
+    matchLabels:
+      app: {{  }}
+  template:
+    metadata:
+      labels:
+        app: {{  }}
+    spec:
+      containers:
+        - name: {{  }}
+          image: {{ .image }}
+          ports:
+            - containerPort: {{ .port }}
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ .Release.Namespace }}
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ .port }}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ .port }}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+{{- end }}

@@ -1,0 +1,19 @@
+﻿# ============================================
+# Dockerfile — ops-service
+# Build context: repository ROOT (docker build -f apps/ops/Dockerfile .)
+# ============================================
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+WORKDIR /workspace
+COPY pom.xml .
+COPY platform platform
+COPY apps apps
+RUN mvn -B -ntp clean package -pl apps/ops -am -DskipTests -Dmaven.javadoc.skip=true
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app
+USER appuser
+COPY --from=builder /workspace/apps/ops/target/ops-service*.jar /app/app.jar
+ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

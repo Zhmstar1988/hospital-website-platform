@@ -1,0 +1,7 @@
+﻿apiVersion: v2
+name: hospital-website-platform
+description: Hospital 12 microservice distributed platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+dependencies: []

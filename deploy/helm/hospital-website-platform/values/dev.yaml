@@ -1,0 +1,4 @@
+﻿services:
+  prescription: { replicaCount: 1 }
+  pharmacy: { replicaCount: 1 }
+hpa: { enabled: false }

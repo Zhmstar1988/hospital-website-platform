@@ -1,0 +1,59 @@
+pipeline {
+    agent any
+    environment {
+        IMAGE_REGISTRY = 'registry.example.com/hospital-platform'
+        DOCKER_BUILDKIT = '1'
+    }
+    stages {
+        stage('Checkout') { steps { checkout scm } }
+        stage('SonarQube') {
+            steps {
+                withSonarQubeEnv('sonar') {
+                    sh 'mvn -B -ntp clean verify sonar:sonar -DskipTests'
+                }
+            }
+        }
+        stage('Build & Test') {
+            steps { sh 'mvn -B -ntp clean test package -Dmaven.javadoc.skip=true' }
+        }
+        stage('Docker Build & Push') {
+            parallel {
+                stage('gateway')    { steps { buildPushImage 'gateway' } }
+                stage('auth')       { steps { buildPushImage 'auth' } }
+                stage('user')       { steps { buildPushImage 'user' } }
+                stage('department') { steps { buildPushImage 'department' } }
+                stage('appointment'){ steps { buildPushImage 'appointment' } }
+                stage('prescription'){ steps { buildPushImage 'prescription' } }
+                stage('pharmacy')   { steps { buildPushImage 'pharmacy' } }
+                stage('payment')    { steps { buildPushImage 'payment' } }
+                stage('medical')    { steps { buildPushImage 'medical' } }
+                stage('community')  { steps { buildPushImage 'community' } }
+                stage('reporting')  { steps { buildPushImage 'reporting' } }
+                stage('ops')        { steps { buildPushImage 'ops' } }
+            }
+        }
+        stage('Deploy Dev') {
+            steps {
+                sh "helm upgrade --install hospital-dev deploy/helm/hospital-website-platform -f deploy/helm/hospital-website-platform/values/dev.yaml --namespace hospital --create-namespace"
+            }
+        }
+        stage('Manual Approval') { steps { input message: 'Deploy to Production?' } }
+        stage('Deploy Prod') {
+            steps {
+                sh "helm upgrade --install hospital-prod deploy/helm/hospital-website-platform -f deploy/helm/hospital-website-platform/values/prod.yaml --namespace hospital-prod --create-namespace"
+            }
+        }
+    }
+    post {
+        success { slackSend channel: '#deploy', message: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER}" }
+        failure { slackSend channel: '#deploy', message: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}" }
+    }
+}
+
+def buildPushImage(svc) {
+    def tag = "${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+    def image = "${env.IMAGE_REGISTRY}/${svc}-service:${tag}"
+    sh "docker build -f apps/${svc}/Dockerfile -t ${image} ."
+    sh "docker push ${image}"
+    sh "docker rmi ${image} || true"
+}

@@ -1,0 +1,7 @@
+﻿services:
+  gateway: { replicaCount: 4 }
+  prescription: { replicaCount: 4 }
+  pharmacy: { replicaCount: 4 }
+  department: { replicaCount: 3 }
+  appointment: { replicaCount: 3 }
+hpa: { enabled: true, minReplicas: 3, maxReplicas: 20 }

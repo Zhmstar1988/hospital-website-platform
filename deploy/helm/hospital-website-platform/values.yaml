@@ -1,0 +1,75 @@
+﻿# =========== Global ===========
+global:
+  namespace: hospital
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# =========== Services ===========
+services:
+  gateway:
+    replicaCount: 1
+    image: hospital-website-platform/gateway-service:latest
+    port: 8080
+    resources:
+      requests: { cpu: "200m", memory: "256Mi" }
+      limits: { cpu: "500m", memory: "768Mi" }
+    env:
+      NACOS_SERVER: "nacos:8848"
+  auth:
+    replicaCount: 1
+    image: hospital-website-platform/auth-service:latest
+    port: 8081
+    resources: { requests: { cpu: "200m", memory: "256Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+  user:
+    replicaCount: 1
+    image: hospital-website-platform/user-service:latest
+    port: 8082
+  department:
+    replicaCount: 1
+    image: hospital-website-platform/department-service:latest
+    port: 8083
+  appointment:
+    replicaCount: 1
+    image: hospital-website-platform/appointment-service:latest
+    port: 8084
+  prescription:
+    replicaCount: 2
+    image: hospital-website-platform/prescription-service:latest
+    port: 8085
+  pharmacy:
+    replicaCount: 2
+    image: hospital-website-platform/pharmacy-service:latest
+    port: 8086
+  payment:
+    replicaCount: 1
+    image: hospital-website-platform/payment-service:latest
+    port: 8087
+  medical:
+    replicaCount: 1
+    image: hospital-website-platform/medical-service:latest
+    port: 8088
+  community:
+    replicaCount: 1
+    image: hospital-website-platform/community-service:latest
+    port: 8089
+  reporting:
+    replicaCount: 1
+    image: hospital-website-platform/reporting-service:latest
+    port: 8090
+  ops:
+    replicaCount: 1
+    image: hospital-website-platform/ops-service:latest
+    port: 8091
+
+# =========== Ingress ===========
+ingress:
+  enabled: true
+  className: nginx
+  host: hospital.example.com
+
+# =========== HPA ===========
+hpa:
+  enabled: false
+  targetCPUUtilizationPercentage: 70
+  minReplicas: 2
+  maxReplicas: 10

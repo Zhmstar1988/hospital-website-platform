@@ -1,0 +1,156 @@
+openapi: 3.1.0
+info:
+  title: Hospital Website Platform API
+  description: 12 Microservice Distributed Platform API Spec
+  version: 1.0.0
+  contact: { name: Hospital Dev }
+servers:
+  - url: http://localhost:8080
+    description: Gateway
+paths:
+  /api/auth/login:
+    post:
+      summary: Admin login
+      operationId: adminLogin
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema: { type: string }
+        - name: password
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: success }
+
+  /api/user/yonghu/list:
+    get:
+      summary: List users
+      operationId: listYonghu
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: success }
+
+  /api/user/yonghu:
+    post:
+      summary: Register user
+      operationId: createYonghu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Yonghu'
+      responses:
+        '200': { description: success }
+
+  /api/department/yishi/list:
+    get:
+      summary: List doctors
+      operationId: listYishi
+      responses:
+        '200': { description: success }
+
+  /api/appointment/yuyueguahao:
+    post:
+      summary: Create appointment
+      operationId: createAppointment
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: success }
+
+  /api/prescription/yishikaiyao/prescribe:
+    post:
+      summary: PRESCRIBE (Seata AT) - MAIN TRANSACTION ENTRY
+      operationId: prescribePatient
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescribePatientDTO'
+      responses:
+        '200':
+          description: Seata commit success
+        '500':
+          description: Seata rollback triggered
+
+  /api/pharmacy/yaokuxinxi/{id}:
+    get:
+      summary: Get medicine by id
+      operationId: getMedicine
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: success }
+
+  /api/pharmacy/yaokuxinxi/{id}/deduct:
+    post:
+      summary: Deduct stock (Seata AT branch)
+      operationId: deductStock
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: qty
+          in: query
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: success }
+
+  /api/community/news/list:
+    get:
+      summary: List news
+      operationId: listNews
+      responses:
+        '200': { description: success }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Yonghu:
+      type: object
+      required: [zhanghao, mima, xingming]
+      properties:
+        id: { type: integer, format: int64, readOnly: true }
+        zhanghao: { type: string }
+        mima: { type: string }
+        xingming: { type: string }
+        xingbie: { type: string }
+        shouji: { type: string }
+        youxiang: { type: string }
+        shenfenzheng: { type: string }
+    PrescribePatientDTO:
+      type: object
+      required: [zhanghao, xingming, yishigonghao, items]
+      properties:
+        zhanghao: { type: string }
+        xingming: { type: string }
+        keshibianhao: { type: string }
+        keshileixing: { type: string }
+        yishigonghao: { type: string }
+        fuyongjiliang: { type: string }
+        fuyongzhouqi: { type: string }
+        beizhu: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              yaopinId: { type: integer, format: int64 }
+              yaopinmingcheng: { type: string }
+              yaopinleixing: { type: string }
+              shuliang: { type: integer }
+              jiage: { type: integer }
